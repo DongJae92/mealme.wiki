@@ -151,3 +151,28 @@ public interface AdminMapper {
 }
 ```
 </details>
+
+<details>
+<summary>AdminService</summary>
+
+```java
+@Service
+@RequiredArgsConstructor
+@Transactional
+public class AdminService {
+    private final AdminMapper adminMapper;
+    private final ProductFileService productFileService;
+
+//    일반, 기업회원 조회 및 총합
+    public UserTotalVo getUserTotal(){
+       return adminMapper.userTotalCount();
+    }
+
+//  주문 상태 수 조회
+    public List<OrderDto> getStatusCount(){
+        return adminMapper.statusCount();
+    }
+}
+```
+</details>
+
