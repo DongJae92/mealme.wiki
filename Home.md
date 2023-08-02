@@ -36,7 +36,7 @@ public class AdminController {
 	
 
 ````
-</detail>
+</details>
 
 <details>
 <summary> AdminRestController.java </summary>
@@ -119,4 +119,35 @@ public class AdminRestController {
     }
 }
 ````
+</details>
+
+<details>
+<summary>AdminMapper.java</summary>
+
+```java
+@Mapper
+public interface AdminMapper {
+
+//  4일 간 주문, 결제, 환불 내역
+    List<DailyOrderVo> selectOrder();
+    List<DailyOrderVo> selectPayment();
+    List<DailyOrderVo> selectRefund();
+
+//  7일 간 주문, 결제, 환불 내역
+    List<DailyOrderVo> weeklyOrder();
+    List<DailyOrderVo> weeklyPayment();
+    List<DailyOrderVo> weeklyRefund();
+
+//  30일 간 주문, 결제, 환불 내역
+    List<DailyOrderVo> monthlyOrder();
+    List<DailyOrderVo> monthlyPayment();
+    List<DailyOrderVo> monthlyRefund();
+
+//  주문 상태 별 수
+    List<OrderDto> statusCount();
+
+//  회원 수 
+    UserTotalVo userTotalCount();
+}
+```
 </details>
