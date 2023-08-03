@@ -994,7 +994,7 @@ public class AdminRestController {
         return findUser;
     }
 
-       /**
+     /**
      *
      * @param checkBoxArr -> RequestBody를 통해 JSON형태의 데이터를 checkBoxArr이라는 JAVA객체에 넣었습니다.
      * @return -> checkBoxArr은 선택된 체크박스에 해당하는 userNumber을 가지고 있는 객체입니다.
@@ -1013,6 +1013,68 @@ public class AdminRestController {
             adminService.deleteUserList(Collections.singletonList(checkNum));
         }
         return checkBoxArr;
+    }
+}
+```
+</details>
+
+<details>
+<summary>AdminMapper.java</summary>
+
+```java
+@Mapper
+public interface AdminMapper {
+//  전체 회원 조회
+    List<UserDto> selectAll();
+
+//  검색 회원 조회
+    List<UserDto> searchUser(@Param("searchVo") SearchVo searchVo , @Param("criteria") Criteria criteria);
+
+//  회원 삭제
+    Long delete(String userNumber);
+
+//  검색 결과에 따른 회원 수 조회
+    public int selectTotal(@Param("searchVo")SearchVo searchVo);
+
+//  전체 회원 수
+    int userTotal();
+
+}
+```
+</details>
+
+<details>
+<summary>AdminService</summary>
+
+```java
+@Service
+@RequiredArgsConstructor
+@Transactional
+public class AdminService {
+    private final AdminMapper adminMapper;
+    private final ProductFileService productFileService;
+
+//  검색 회원 조회
+    public List<UserDto> searchUserList(SearchVo searchVo, Criteria criteria){
+        return adminMapper.searchUser(searchVo, criteria);
+    }
+
+//  유저 삭제
+
+    /**
+     * 
+     * @param checkBoxArr -> 선택된 체크박스를 배열 형태로 담은 객체입니다. 
+     *                       체크박스마다 userNumber을 가지고 있으며 이를 조회하여
+     *                       회원정보를 삭제하는 서비스입니다.   
+     */
+    public void deleteUserList(List<String> checkBoxArr){
+        if(checkBoxArr == null){
+            throw new IllegalArgumentException("회원을 선택하세요.");
+        }
+
+        for(int i=0; i<checkBoxArr.size(); i++){
+            adminMapper.delete(checkBoxArr.get(i));
+        }
     }
 }
 ```
