@@ -918,3 +918,86 @@ export function getUserTotal(callback,error){
 }
 ```
 </details>
+
+### 📷 View
+<details>
+<summary>Image</summary>
+</details>
+
+***
+### ✔️ 일반 회원 관리
+- 회원정보 조회 : 이름, 아이디, 이메일을 검색하여 회원을 조회합니다.  
+- 회원 목록 : 검색한 결과를 출력합니다. 총 회원 수와 검색 결과 건수를 보여주며,
+             체크 박스를 선택한 회원을 탈퇴 시킬 수 있습니다.
+
+### 💻 code
+
+<details>
+<summary>AdminController</summary>
+
+```java
+@Controller
+@RequestMapping("/admin/*")
+@RequiredArgsConstructor
+public class AdminController {
+    private final AdminService adminService;
+    private final ProductFileService productFileService;
+
+    @GetMapping("/userList")
+    public String userList(HttpServletRequest req){
+        //        세션체크
+        Long adminNumber = 0L;
+        if (AdminUtil.sessionCheck(req)==0L) {
+            return "/admin/adminLogin";
+        } else {
+            adminNumber = AdminUtil.sessionCheck(req);
+        }return "/admin/userList";
+    }
+}
+```
+</details>
+
+<details>
+<summary>AdminRestController</summary>
+
+```java
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/admins/v1/*")
+public class AdminRestController {
+    private final AdminService adminService;
+    private final ProductFileService productFileService;
+    private final OrderService orderService;
+
+    @GetMapping("/searchUserList/{page}")
+    public Map<String, Object> findUserList(@PathVariable("page") int page, SearchVo searchVo) {
+        Criteria criteria = new Criteria(page, 10);
+        PageVo pageVo = new PageVo(criteria, adminService.getTotal(searchVo));
+        List<UserDto> searchUser = adminService.searchUserList(searchVo, criteria);
+        int userTotal = adminService.userTotal();
+        int searchTotal = adminService.getTotal(searchVo);
+
+        Map<String, Object> findUser = new HashMap<>();
+        findUser.put("pageVo", pageVo);
+        findUser.put("userList", searchUser);
+        findUser.put("userTotal", userTotal);
+        findUser.put("searchTotal", searchTotal);
+        return findUser;
+    }
+
+    @PostMapping(value = "/deleteUserList")
+    public Map<String, List<String>> deleteUserList(@RequestBody Map<String, List<String>> checkBoxArr) {
+        System.out.println("=============================================================");
+        System.out.println(checkBoxArr);
+        List<String> numberList = checkBoxArr.get("checkBoxArr");
+
+        String checkNum = "";
+        for (String str : numberList) {
+            checkNum = str;
+            adminService.deleteUserList(Collections.singletonList(checkNum));
+        }
+        return checkBoxArr;
+    }
+}
+```
+</details>
