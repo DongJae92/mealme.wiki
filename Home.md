@@ -738,3 +738,183 @@ function showError(a, b, c){
 ```
 </details>
 
+<details>
+<summary>daily.js</summary>
+
+```javascript
+/**
+ * admin.js와 연결된 module입니다.
+ * @param callback chartDate 함수를 가져옵니다. order객체를 통해 날짜 정보를 가져옵니다.
+ * @param callbackOrder dailyOrder 함수를 가져옵니다. order객체를 통해
+ *                      주문 내역과 관련된 totalPrice, orderNumberCount를 가져옵니다.
+ * @param error
+ */
+export function getDailyOrder(callback,callbackOrder,error){
+    $.ajax({
+        url : `/admins/v1/dailyOrder`,
+        type : 'get',
+        dataType : 'json',
+        success : function (order){
+            if(callback){
+                callback(order);
+                callbackOrder(order);
+
+            }
+        },
+        error : error
+    });
+}
+
+/**
+ *
+ * @param callback chartDate 함수를 가져옵니다. order객체를 통해 날짜 정보를 가져옵니다.
+ * @param callbackOrder dailyPayment 함수를 가져옵니다. order객체를 통해
+ *                      결제 내역과 관련된 totalPrice, orderNumberCount를 가져옵니다.
+ * @param error
+ */
+export function getDailyPayment(callback,callbackOrder,error){
+    $.ajax({
+        url : `/admins/v1/dailyPayment`,
+        type : 'get',
+        dataType : 'json',
+        success : function (order){
+            if(callback){
+                callback(order);
+                callbackOrder(order);
+            }
+        },
+        error : error
+    });
+}
+
+/**
+ *
+ * @param callback chartDate 함수를 가져옵니다. order객체를 통해 날짜 정보를 가져옵니다.
+ * @param callbackOrder dailyRefund 함수를 가져옵니다. order객체를 통해
+ *                      환불 내역과 관련된 totalPrice, orderNumberCount를 가져옵니다.
+ * @param error
+ */
+export function getDailyRefund(callback,callbackOrder,error){
+    $.ajax({
+        url : `/admins/v1/dailyRefund`,
+        type : 'get',
+        dataType : 'json',
+        success : function (order){
+            if(callback){
+                callback(order);
+                callbackOrder(order);
+            }
+        },
+        error : error
+    });
+}
+
+/**
+ *
+ * @param callback weeklyChart 함수를 가져옵니다.
+ *                 order객체를 통해 7일 간의 주문, 결제, 환불에 대한 totalPrice와
+ *                 날짜 정보를 가져옵니다.
+ *                 chart.js를 활용했습니다.
+ * @param error
+ */
+export function getWeeklyChart(callback,error){
+    $.ajax({
+        url : `/admins/v1/weeklyChart`,
+        type : 'get',
+        dataType : 'json',
+        success : function (order){
+            if(callback){
+                callback(order);
+            }
+        },
+        error : error
+    });
+}
+
+/**
+ *
+ * @param callback weeklyTotal 함수를 불러옵니다.
+ *                 order객체를 통해 7일 간의 주문, 결제, 환불과 관련된 totalPrice와 orderNumberCount를 가져옵니다.
+ *                 총 합과 평균을 구하여 출력합니다.
+ * @param error
+ */
+export function getWeeklyTotal(callback,error){
+    $.ajax({
+        url : `/admins/v1/weeklyTotal`,
+        type : 'get',
+        dataType : 'json',
+        success : function (order){
+            if(callback){
+                callback(order);
+            }
+        },
+        error : error
+    });
+}
+
+/**
+ *
+ * @param callback monthlyTotal 함수를 불러옵니다.
+ *                 order객체를 통해 30일 간의 주문, 결제, 환불과 관련된 totalPrice와 orderNumberCount를 가져옵니다.
+ *                 총 합과 평균을 구하여 출력합니다.
+ * @param error
+ */
+export function getMonthlyTotal(callback,error){
+    $.ajax({
+        url : `/admins/v1/monthlyTotal`,
+        type : 'get',
+        dataType : 'json',
+        success : function (order){
+            if(callback){
+                callback(order);
+            }
+        },
+        error : error
+    });
+}
+
+/**
+ *
+ * @param callback statusCount 함수를 불러옵니다.
+ *                 order객체를 통해 주문 상태에 따른 orderCount를 가져옵니다.
+ *                 주문 상태를 알려주는 orderConditionCode에 알맞은 orderCount가 출력됩니다.
+ * @param error
+ */
+export function getStatusCount(callback,error){
+    $.ajax({
+        url : `/admins/v1/statusCount`,
+        type : 'get',
+        dataType : 'json',
+        success : function (order){
+            if(callback){
+                callback(order);
+            }
+        },
+        error : error
+    });
+}
+
+/**
+ *
+ * @param callback userTotal 함수를 불러옵니다.
+ *                 order객체를 통해 일반 회원 수인 userCount, 기업 회원 수인 companyCount,
+ *                 두 회원 수를 합한 totalCount를 출력합니다.
+ * @param error
+ */
+export function getUserTotal(callback,error){
+    $.ajax({
+        url : `/admins/v1/totalCount`,
+        type : 'get',
+        dataType : 'json',
+        success : function (order){
+            if(callback){
+                callback(order);
+
+
+            }
+        },
+        error : error
+    });
+}
+```
+</details>
