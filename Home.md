@@ -969,9 +969,18 @@ public class AdminRestController {
     private final ProductFileService productFileService;
     private final OrderService orderService;
 
+   /**
+     *
+     * @param page -> @PathVariable을 이용하여 URI값에 page라는 변수를 전달하여 처리하였습니다.
+     * @param searchVo -> searchVo는 keyword, searchType, productType을 가지고 있으며
+     *                    검색을 위해 만든 vo입니다. 
+     * @return -> pageVo, userList(회원목록), userTotal(총 회원 수), searchTotal(검색 결과에 따른 회원 수)를
+     *            findUser 객체에 넣어 return합니다.
+     */
     @GetMapping("/searchUserList/{page}")
     public Map<String, Object> findUserList(@PathVariable("page") int page, SearchVo searchVo) {
         Criteria criteria = new Criteria(page, 10);
+
         PageVo pageVo = new PageVo(criteria, adminService.getTotal(searchVo));
         List<UserDto> searchUser = adminService.searchUserList(searchVo, criteria);
         int userTotal = adminService.userTotal();
@@ -985,6 +994,13 @@ public class AdminRestController {
         return findUser;
     }
 
+       /**
+     *
+     * @param checkBoxArr -> RequestBody를 통해 JSON형태의 데이터를 checkBoxArr이라는 JAVA객체에 넣었습니다.
+     * @return -> checkBoxArr은 선택된 체크박스에 해당하는 userNumber을 가지고 있는 객체입니다.
+     *            한번에 여러 개를 선택할 수 있으며 배열 형태로 가져옵니다.
+     *            가져온 userNumber을 조회하여 회원탈퇴를 진행하는 과정입니다.
+     */
     @PostMapping(value = "/deleteUserList")
     public Map<String, List<String>> deleteUserList(@RequestBody Map<String, List<String>> checkBoxArr) {
         System.out.println("=============================================================");
