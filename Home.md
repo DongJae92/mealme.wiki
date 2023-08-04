@@ -1152,7 +1152,7 @@ public class AdminService {
 </details>
 
 <details>
-<summary>searchUser</summary>
+<summary>searchUser.js</summary>
 
 ```javascript
 import * as user from '../module/userList.js';
@@ -1321,3 +1321,96 @@ function showError(a, b, c){
 }
 ```
 </details>
+
+<details>
+<summary>userList.js</summary>
+
+```javascript
+/**
+ *  searchUser.js와 연결된 module입니다.
+ * @param obj -> obj 객체가 가지고 있는 data인 keyword, searchType를 
+ *               json 타입으로 보냅니다.
+ * @param callback -> 
+ * @param error
+ */
+export function userTotal(obj,callback,error){
+    $.ajax({
+        url: '/admins/v1/userTotal',
+        type: 'get',
+        data: {keyword : obj.keyword, searchType : obj.searchType},
+        dataType: 'json',
+        success: function (map){
+            if(callback){
+                callback(map);userTotal 함수를 불러옵니다.
+            }
+        },
+        error: error
+    });
+}
+
+
+/**
+ * 
+ * @param obj -> obj 객체가 가지고 있는 data인 keyword, searchType를
+ *               json 타입으로 보냅니다.
+ * @param callback -> userList 함수를 불러옵니다. userNumber에 해당하는 회원을 뽑아옵니다.
+ * @param pageCallback -> paging 함수를 불러옵니다. 로직을 만들어 for문과 if문으로 페이징 처리를 했습니다.
+ *                        map 객체를 통해 page 정보를 가져옵니다. 
+ * @param userTotal -> userTotal 함수를 불러옵니다. map 객체를 통해 회원의 수를 가져옵니다.
+ * @param error
+ */
+export function searchUserList(obj, callback, pageCallback,userTotal, error){
+    // let searchKeyword = $('#keyword').val()
+    $.ajax({
+        url: `/admins/v1/searchUserList/${obj.page}`,
+        type: 'get',
+        data: {keyword : obj.keyword, searchType : obj.searchType},
+        dataType: 'json',
+        success: function (map){
+            if(callback){
+                callback(map.userList);
+                pageCallback(map.pageVo);
+                userTotal(map);
+            }
+
+        },
+
+        error: error
+    });
+}
+
+/**
+ * 
+ * @param checkBoxArr -> 선택된 체크박스를 배열 형태로 담은 객체입니다.
+ *                       체크박스마다 userNumber을 가지고 있으며 이를 조회하여
+ *                       회원정보를 삭제합니다.
+ * @param confirmAlert -> 정상적으로 삭제되면 alert가 화면에 출력됩니다.
+ * @param error
+ */
+export function deleteUserList(checkBoxArr,confirmAlert,error) {
+    console.log(JSON.stringify(checkBoxArr))
+    // if(comfirmAlert) {
+    $.ajax({
+        url: '/admins/v1/deleteUserList',
+        data: JSON.stringify(checkBoxArr),
+        type: 'post',
+        traditional: true,
+        contentType: "application/json; charset=utf-8",
+        dataType: "json",
+        success: function (result) {
+
+            console.log(result);
+            alert("해당 회원이 정상적으로 삭제되었습니다.")
+            location.reload();
+        },
+        error: error
+
+    });
+
+}
+```
+</details>
+
+
+
+
