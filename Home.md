@@ -1411,6 +1411,18 @@ export function deleteUserList(checkBoxArr,confirmAlert,error) {
 ```
 </details>
 
+### 📷 View
+<details>
+<summary>Image</summary>
+</details>
 
+***
+### ✔️ 기업 회원 관리
+- 회원정보 조회 : 기업이름, 아이디, 이메일을 검색하여 기업 회원을 조회합니다.  
+- 회원 목록 : 검색한 결과를 출력합니다. 총 기업 회원 수와 검색 결과 건수를 보여주며,
+             체크 박스를 선택한 회원을 승인하거나 승인을 취소할 수 있습니다.
+- 상태 변경 : 상태 변경을 통해 화면 구성이 바뀌도록 동적인 처리를 했습니다.
+
+### 💻 code
 
 
