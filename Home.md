@@ -1424,5 +1424,101 @@ export function deleteUserList(checkBoxArr,confirmAlert,error) {
 - 상태 변경 : 상태 변경을 통해 화면 구성이 바뀌도록 동적인 처리를 했습니다.
 
 ### 💻 code
+<details>
+<summary>AdminController.java</summary>
+
+```java
+@Controller
+@RequestMapping("/admin/*")
+@RequiredArgsConstructor
+public class AdminController {
+    private final AdminService adminService;
+    private final ProductFileService productFileService;
+
+    @GetMapping("/companyList")
+    public String companyList(HttpServletRequest req){
+        //        세션체크
+        Long adminNumber = 0L;
+        if (AdminUtil.sessionCheck(req)==0L) {
+            return "/admin/adminLogin";
+        } else {
+            adminNumber = AdminUtil.sessionCheck(req);
+        }return "/admin/companyList";
+    }
+}
+```
+</details>
+
+<details>
+<summary>AdminRestController</summary>
+
+```java
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/admins/v1/*")
+public class AdminRestController {
+    private final AdminService adminService;
+    private final ProductFileService productFileService;
+    private final OrderService orderService;
+
+    /**
+     * 
+     * @param companyNumber RequestBody를 통해 JSON형태의 데이터를 companyNumber라는 JAVA객체에 넣었습니다.
+     */
+    @PostMapping("/modifyStatus")
+    public void statusModify(@RequestBody Map<String, Object> companyNumber){
+        System.out.println(companyNumber);
+        List<String> numberList = (List<String>) companyNumber.get("companyNumber");
+        Long companyStatus = Long.parseLong((String)companyNumber.get("companyStatus"));
+
+        adminService.modifyCompanyStatus(companyStatus,numberList);
+    }
+
+    /**
+     *
+     * @param companyNumber RequestBody를 통해 JSON형태의 데이터를 companyNumber라는 JAVA객체에 넣었습니다.
+     * 위의 statusModify는 승인된 기업을 나타내며 statusCancel은 미승인 기업을 나타냅니다.
+     * 페이지를 동적으로 표현하기 위해 status에 따라 다른 메소드를 만들었습니다.
+     */
+    @PostMapping("/modifyStatus2")
+    public void statusCancel(@RequestBody Map<String, Object> companyNumber){
+        System.out.println(companyNumber);
+        List<String> numberList = (List<String>) companyNumber.get("companyNumber");
+        Long companyStatus = Long.parseLong((String)companyNumber.get("companyStatus"));
+
+        adminService.modifyCompanyStatus(companyStatus,numberList);
+    }
+
+    /**
+     *
+     * @param page @PathVariable을 이용하여 URI값에 page라는 변수를 전달하여 처리하였습니다.
+     * @param searchCompanyVo -> keyword, searchType, productType을 가지고 있으며
+     *                           검색을 위해 만든 vo입니다.
+     * @return -> pageVo, companyList(기업회원 목록), companyTotal(총 기업 수), searchTotal(검색 결과에 따른 기업 수)를
+     *            findCompany 객체에 넣어 return합니다.
+     */
+    @GetMapping("/searchCompanyList/{page}")
+    public Map<String, Object> findCompanyList(@PathVariable("page") int page, SearchCompanyVo searchCompanyVo) {
+        Criteria criteria = new Criteria(page, 10);
+
+        System.out.println("====================================================================================");
+        System.out.println(searchCompanyVo);
+        System.out.println("====================================================================================");
+
+        PageVo pageVo = new PageVo(criteria, adminService.getCompanyTotal(searchCompanyVo));
+        List<CompanyDto> searchCompany = adminService.searchCompanyList(searchCompanyVo, criteria);
+        int companyTotal = adminService.companyCountTotal();
+        int searchTotal = adminService.getCompanyTotal(searchCompanyVo);
 
 
+        Map<String, Object> findCompany = new HashMap<>();
+        findCompany.put("pageVo", pageVo);
+
+        findCompany.put("companyList", searchCompany);
+        findCompany.put("companyTotal", companyTotal);
+        findCompany.put("searchTotal",searchTotal);
+        return findCompany;
+    }
+}
+```
+</details>
