@@ -1080,4 +1080,73 @@ public class AdminService {
 ```
 </details>
 
+<details>
+<summary>AdminMapper.xml</summary>
 
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mealme.mapper.AdminMapper">
+
+//  검색한 회원 조회
+    <select id="searchUser" resultType="userDto">
+        SELECT USER_NUMBER, USER_NAME, USER_BIRTH, USER_ID, USER_GENDER, USER_PHONE_NUMBER, USER_ADDRESS1, USER_EMAIL,
+        TO_CHAR(USER_JOIN_DATE, 'yyyy-mm-dd') USER_JOIN_DATE
+        FROM( SELECT ROWNUM AS RNUM, USER_NUMBER, USER_NAME, USER_BIRTH, USER_ID, USER_GENDER, USER_PHONE_NUMBER,
+        USER_ADDRESS1, USER_EMAIL, USER_JOIN_DATE
+        FROM( SELECT USER_NUMBER, USER_NAME, USER_BIRTH, USER_ID, USER_GENDER, USER_PHONE_NUMBER, USER_ADDRESS1,
+        USER_EMAIL, USER_JOIN_DATE
+        FROM TBL_USER where 1 = 1
+        <if test="!searchVo.keyword.equals('')">
+            <if test="searchVo.searchType.equals('name')">and USER_NAME like '%'|| #{searchVo.keyword}|| '%'
+            </if>
+            <if test="searchVo.searchType.equals('id')">
+                and USER_ID like '%'|| #{searchVo.keyword}|| '%'
+            </if>
+            <if test="searchVo.searchType.equals('email')">
+                and USER_EMAIL like '%'|| #{searchVo.keyword}|| '%'
+            </if>
+        </if>
+        )S1
+        <![CDATA[
+              WHERE ROWNUM <= #{criteria.page} * #{criteria.amount}
+            ]]>
+
+        )S2
+        WHERE RNUM > (#{criteria.page} - 1) * #{criteria.amount}
+
+    </select>
+
+//  회원 탈퇴
+    <delete id="delete">
+        DELETE
+        FROM TBL_USER
+        WHERE USER_NUMBER = #{userNumber}
+
+    </delete>
+
+//  총 회원 수 조회
+    <select id="userTotal" resultType="_int">
+        SELECT COUNT(USER_NUMBER) FROM TBL_USER
+    </select>
+
+//  검색 결과로 나온 회원 수 조회
+    <select id="selectTotal" resultType="_int">
+        SELECT COUNT(USER_NUMBER) FROM TBL_USER
+        <where>
+            <if test="!searchVo.keyword.equals('')">
+                <if test="searchVo.searchType.equals('name')">
+                    USER_NAME like '%'|| #{searchVo.keyword}|| '%'
+                </if>
+                <if test="searchVo.searchType.equals('id')">
+                    USER_ID like '%'|| #{searchVo.keyword}|| '%'
+                </if>
+                <if test="searchVo.searchType.equals('email')">
+                    USER_EMAIL like '%'|| #{searchVo.keyword}|| '%'
+                </if>
+            </if>
+        </where>
+    </select>
+</mapper>
+```
+</details>
