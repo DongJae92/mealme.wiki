@@ -1522,3 +1522,88 @@ public class AdminRestController {
 }
 ```
 </details>
+
+<details>
+<summary>AdminMapper.xml</summary>
+
+```xml
+
+//  기업 검색
+    <select id="searchCompany" resultType="companyDto">
+        SELECT COMPANY_NUMBER,COMPANY_REGISTRATION_NUMBER, COMPANY_NAME, COMPANY_ID, COMPANY_CALL_NUMBER,
+        COMPANY_CEO_NAME, COMPANY_ADDRESS1, COMPANY_EMAIL, COMPANY_STATUS
+        FROM( SELECT ROWNUM AS RNUM,COMPANY_NUMBER, COMPANY_REGISTRATION_NUMBER, COMPANY_NAME, COMPANY_ID,
+        COMPANY_CALL_NUMBER, COMPANY_CEO_NAME, COMPANY_ADDRESS1, COMPANY_EMAIL, COMPANY_STATUS
+        FROM( SELECT COMPANY_NUMBER, COMPANY_REGISTRATION_NUMBER, COMPANY_NAME, COMPANY_ID, COMPANY_CALL_NUMBER,
+        COMPANY_CEO_NAME, COMPANY_ADDRESS1, COMPANY_EMAIL, COMPANY_STATUS
+        FROM TBL_COMPANY
+        <where>
+        <if test="!searchCompanyVo.keyword.equals('')">
+            <if test="searchCompanyVo.searchType.equals('name')">
+                and COMPANY_NAME like '%'|| #{searchCompanyVo.keyword}|| '%'
+            </if>
+            <if test="searchCompanyVo.searchType.equals('id')">
+                and COMPANY_ID like '%'|| #{searchCompanyVo.keyword}|| '%'
+            </if>
+            <if test="searchCompanyVo.searchType.equals('email')">
+                and COMPANY_EMAIL like '%'|| #{searchCompanyVo.keyword}|| '%'
+            </if>
+        </if>
+
+        <trim prefix="and">
+            <if test="searchCompanyVo.productType != null">
+                <if test="searchCompanyVo.productType == 0">
+                COMPANY_STATUS = 1
+                </if>
+                <if test="searchCompanyVo.productType == 1">
+                COMPANY_STATUS = 0
+                </if>
+            </if>
+        </trim>
+        </where>
+        )S1
+        <![CDATA[
+              WHERE ROWNUM <= #{criteria.page} * #{criteria.amount}
+            ]]>
+
+        )S2
+        WHERE RNUM > (#{criteria.page} - 1) * #{criteria.amount}
+
+    </select>
+
+//  총 기업 수 조회
+    <select id="companyCountTotal" resultType="_int">
+        SELECT COUNT(COMPANY_NUMBER) FROM TBL_COMPANY
+    </select>
+
+//  검색 결과로 나온 기업 수 조회
+    <select id="selectCompanyTotal" resultType="_int">
+        SELECT COUNT(COMPANY_NUMBER) FROM TBL_COMPANY
+        <where>
+            <if test="!searchCompanyVo.keyword.equals('')">
+                <if test="searchCompanyVo.searchType.equals('name')">
+                    and COMPANY_NAME like '%'|| #{searchCompanyVo.keyword}|| '%'
+                </if>
+                <if test="searchCompanyVo.searchType.equals('id')">
+                    and COMPANY_ID like '%'|| #{searchCompanyVo.keyword}|| '%'
+                </if>
+                <if test="searchCompanyVo.searchType.equals('email')">
+                    and COMPANY_EMAIL like '%'|| #{searchCompanyVo.keyword}|| '%'
+                </if>
+            </if>
+
+            <trim prefix="and">
+                <if test="searchCompanyVo.productType != null">
+                    <if test="searchCompanyVo.productType == 0">
+                        COMPANY_STATUS = 1
+                    </if>
+                    <if test="searchCompanyVo.productType == 1">
+                        COMPANY_STATUS = 0
+                    </if>
+                </if>
+            </trim>
+        </where>
+    </select>
+```
+</details>
+
